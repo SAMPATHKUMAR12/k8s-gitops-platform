@@ -7,6 +7,10 @@ RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
 # ---- runtime stage: small final image ----
 FROM python:3.12-slim
 WORKDIR /app
+# apply the latest Debian security patches
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
 RUN useradd --create-home --uid 10001 appuser
 COPY --from=builder /install /usr/local
 COPY app/ ./app/
