@@ -61,3 +61,28 @@ jobs:
           docker tag $IMAGE:${{ github.sha }} $IMAGE:latest
           docker push $IMAGE:${{ github.sha }}
           docker push $IMAGE:latest
+
+
+
+  update-manifest:
+    needs: build-scan-push
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Bump image tag in Helm values
+        run: |
+          sed -i "s/^  tag: .*/  tag: \"${GITHUB_SHA}\"/" helm/k8s-gitops-platform/values.yaml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add helm/k8s-gitops-platform/values.yaml
+          if git diff --cached --quiet; then
+            echo "Tag already up to date"
+          else
+            git commit -m "chore: deploy image ${GITHUB_SHA::7} [skip ci]"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
