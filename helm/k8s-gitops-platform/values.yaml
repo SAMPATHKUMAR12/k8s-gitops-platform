@@ -2,7 +2,7 @@ replicaCount: 2
 
 image:
   repository: ghcr.io/sampathkumar12/k8s-gitops-platform
-  tag: "60b0bdd8304e5dec9a2bb09db395b8e764d395fc"
+  tag: "598f6e9736a335f2ecba9f73ca9dd8e4b35789c6"
   pullPolicy: IfNotPresent
 
 service:
