@@ -1,0 +1,20 @@
+{{- if .Values.serviceMonitor.enabled }}
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ .Release.Name }}-alerts
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: {{ .Release.Name }}.rules
+      rules:
+        - alert: AppDown
+          expr: absent(up{service="{{ .Release.Name }}"} == 1)
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "{{ .Release.Name }} has no healthy instances"
+            description: "No instance of {{ .Release.Name }} has been reachable by Prometheus for 1 minute."
+{{- end }}
