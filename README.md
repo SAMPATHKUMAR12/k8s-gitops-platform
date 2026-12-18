@@ -8,7 +8,24 @@ Prometheus and Grafana, with alerting when the app goes down. No manual deploy s
 
 ## Architecture
 
+### Overview
+
 ![k8s-gitops-platform architecture](docs/images/architecture.svg)
+
+### Delivery flow
+
+```mermaid
+flowchart LR
+  dev[git push / PR merge] --> ci[GitHub Actions<br/>ruff · pytest · Trivy · build]
+  ci --> ghcr[(GHCR<br/>image:commit-SHA)]
+  ci -->|bot commits new tag| git[Helm values in Git]
+  git --> argo[ArgoCD]
+  argo -->|sync| k8s[Kubernetes on minikube<br/>Helm release]
+  ghcr --> k8s
+  k8s -->|/metrics/ every 15s| prom[Prometheus]
+  prom --> graf[Grafana dashboard]
+  prom --> alert[AppDown alert<br/>Alertmanager]
+```
 
 ## Tech stack
 
